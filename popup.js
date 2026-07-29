@@ -106,9 +106,15 @@ async function startScan(username) {
     partial: {},
   });
 
-  await chrome.tabs.update(activeTabId, {
-    url: `https://www.instagram.com/${username}/followers/`,
-  });
+  // Πάμε πάντα στο απλό προφίλ· το content.js κάνει click εκεί το link του
+  // followers/following, αφού direct navigation στο /followers/ δεν ανοίγει το modal.
+  const targetPath = `/${username}/`;
+  const currentPath = activeTabUrl ? new URL(activeTabUrl).pathname.replace(/\/?$/, "/") : null;
+  if (currentPath === targetPath) {
+    await chrome.tabs.reload(activeTabId);
+  } else {
+    await chrome.tabs.update(activeTabId, { url: `https://www.instagram.com${targetPath}` });
+  }
   render();
 }
 

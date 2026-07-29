@@ -121,6 +121,39 @@ function extractEntriesFromDialog(dialog) {
   return entries;
 }
 
+function simulateClick(el) {
+  el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window }));
+}
+
+// Το navigate απευθείας στο /username/followers/ ΔΕΝ ανοίγει το modal —
+// το Instagram το ανοίγει μόνο μέσω client-side routing όταν πατηθεί το link
+// πάνω στο προφίλ. Γι' αυτό πάμε στο προφίλ και κάνουμε click εκεί το σύνδεσμο,
+// ακριβώς όπως θα έκανε ο χρήστης.
+function findListLink(username, kind) {
+  const targetPath = `/${username}/${kind}/`;
+  const anchors = Array.from(document.querySelectorAll("a[href]"));
+  return (
+    anchors.find((a) => {
+      try {
+        return new URL(a.getAttribute("href"), location.origin).pathname === targetPath;
+      } catch {
+        return false;
+      }
+    }) || null
+  );
+}
+
+async function waitForListLink(username, kind, timeoutMs = 15000) {
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    checkForWarning();
+    const link = findListLink(username, kind);
+    if (link) return link;
+    await sleep(300);
+  }
+  return null;
+}
+
 function getScrollContainer(dialog) {
   const nodes = Array.from(dialog.querySelectorAll("div"));
   const candidates = nodes.filter((el) => {
@@ -271,6 +304,15 @@ async function runStage(username, stage) {
     const label = stage === "followers" ? "Followers" : "Following";
     await setScanState({ status: `Άνοιγμα λίστας ${label}...` });
 
+    const link = await waitForListLink(username, stage);
+    if (!link) {
+      throw new ScanSafetyStop(
+        `Δεν βρέθηκε ο σύνδεσμος "${label}" στο προφίλ. Ξαναδοκίμασε από το popup του extension.`
+      );
+    }
+    await waitLikeAPerson(500, 1000);
+    simulateClick(link);
+
     const dialog = await waitForDialogReady();
     if (!dialog) {
       throw new ScanSafetyStop("Δεν άνοιξε το παράθυρο με τη λίστα. Ξαναδοκίμασε από το popup του extension.");
@@ -288,7 +330,7 @@ async function runStage(username, stage) {
     if (stage === "followers") {
       await setScanState({ active: true, stage: "following", status: "Μετάβαση στη λίστα Following..." });
       await waitLikeAPerson(1200, 2000);
-      location.href = `https://www.instagram.com/${username}/following/`;
+      location.href = `https://www.instagram.com/${username}/`;
     } else {
       await finishScan(username);
     }
@@ -304,16 +346,18 @@ async function runStage(username, stage) {
 }
 
 // Μοναδικό σημείο εκκίνησης: το popup γράφει την κατάσταση σάρωσης στο storage
-// και μετά κάνει navigate το tab. Κάθε φορά που αυτό το script φορτώνεται σε μια
-// νέα σελίδα (πρώτη φόρτωση από το popup, ή αυτο-navigation followers -> following),
-// ελέγχει αν βρίσκεται ήδη στη σωστή διεύθυνση για το τρέχον στάδιο και συνεχίζει.
-// Έτσι δεν υπάρχει κίνδυνος διπλής εκκίνησης από δύο διαφορετικά μονοπάτια.
+// και μετά κάνει navigate το tab στο απλό προφίλ. Κάθε φορά που αυτό το script
+// φορτώνεται σε μια νέα σελίδα (πρώτη φόρτωση από το popup, ή reload profile -> profile
+// ανάμεσα στα στάδια followers -> following), ελέγχει αν βρίσκεται ήδη στο προφίλ με
+// ενεργή σάρωση και συνεχίζει κάνοντας click το σωστό link.
 async function maybeResumePendingScan() {
   const scan = await getScanState();
   if (!scan || !scan.active || !scan.stage || !scan.username) return;
 
-  const expectedPrefix = `/${scan.username}/${scan.stage}/`;
-  if (!location.pathname.startsWith(expectedPrefix)) return; // δεν έχουμε φτάσει ακόμα στη σωστή σελίδα
+  // Πηγαίνουμε πάντα στο απλό προφίλ (όχι κατευθείαν στο /followers/ ή /following/,
+  // αφού το Instagram δεν ανοίγει το modal με direct navigation) και κάνουμε
+  // εκεί click το σωστό link ανάλογα με το στάδιο.
+  if (location.pathname !== `/${scan.username}/`) return; // δεν έχουμε φτάσει ακόμα στο προφίλ
 
   await waitLikeAPerson(1000, 1800);
   runStage(scan.username, scan.stage);
