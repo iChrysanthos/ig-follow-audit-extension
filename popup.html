@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Follow Audit</title>
+<link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-mark">FA</span>
+        <div class="brand-text">
+          <p class="eyebrow">Follow Audit</p>
+          <p class="handle" id="handle">Instagram</p>
+        </div>
+      </div>
+      <button id="editUsernameBtn" class="icon-btn" title="Αλλαγή username" hidden>⚙</button>
+    </header>
+
+    <main id="main" class="app-main">
+      <p class="empty-note">Φόρτωση...</p>
+    </main>
+
+    <footer class="app-footer" id="footer" hidden>
+      <span id="lastScan"></span>
+      <button id="rescanFooterBtn" class="btn-link" hidden>Νέος έλεγχος</button>
+    </footer>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
