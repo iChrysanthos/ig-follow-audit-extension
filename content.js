@@ -122,8 +122,28 @@ function extractEntriesFromDialog(dialog) {
 }
 
 function simulateClick(el) {
-  el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window }));
+  el.click();
 }
+
+function isVisible(el) {
+  const rect = el.getBoundingClientRect();
+  return rect.width > 0 && rect.height > 0;
+}
+
+function hrefPathMatches(href, targetPath) {
+  if (!href) return false;
+  try {
+    const path = new URL(href, location.origin).pathname.replace(/\/+$/, "/");
+    return path === targetPath;
+  } catch {
+    return false;
+  }
+}
+
+const LIST_TEXT_PATTERNS = {
+  followers: [/followers?/i, /ακόλουθ(οι|ους|ων)/i],
+  following: [/following/i, /ακολουθείτε/i, /ακολουθ(εί|ούν)/i],
+};
 
 // Το navigate απευθείας στο /username/followers/ ΔΕΝ ανοίγει το modal —
 // το Instagram το ανοίγει μόνο μέσω client-side routing όταν πατηθεί το link
@@ -131,16 +151,27 @@ function simulateClick(el) {
 // ακριβώς όπως θα έκανε ο χρήστης.
 function findListLink(username, kind) {
   const targetPath = `/${username}/${kind}/`;
-  const anchors = Array.from(document.querySelectorAll("a[href]"));
-  return (
-    anchors.find((a) => {
-      try {
-        return new URL(a.getAttribute("href"), location.origin).pathname === targetPath;
-      } catch {
-        return false;
-      }
-    }) || null
+
+  const exact = Array.from(document.querySelectorAll("a[href]")).find(
+    (a) => isVisible(a) && hrefPathMatches(a.getAttribute("href"), targetPath)
   );
+  if (exact) return exact;
+
+  const byFragment = Array.from(document.querySelectorAll(`a[href*="/${kind}/"]`)).find(isVisible);
+  if (byFragment) return byFragment;
+
+  const patterns = LIST_TEXT_PATTERNS[kind];
+  const candidates = document.querySelectorAll(
+    "header a, header li, header div, header span, article a, article li"
+  );
+  for (const el of candidates) {
+    if (!isVisible(el)) continue;
+    const text = (el.innerText || el.textContent || "").trim();
+    if (!patterns.some((p) => p.test(text))) continue;
+    return el.closest("a[href]") || el.closest("li") || el;
+  }
+
+  return null;
 }
 
 async function waitForListLink(username, kind, timeoutMs = 15000) {
