@@ -8,6 +8,8 @@
 //  - Σταματάει αμέσως αν εμφανιστεί προειδοποίηση, checkpoint, captcha ή rate-limit.
 //  - Σκανάρει αργά, με τυχαίες καθυστερήσεις, σαν άνθρωπος που κάνει scroll.
 
+console.log("%c[Follow Audit] content.js loaded — build 2026-07-31b", "color:#e1306c;font-weight:bold;");
+
 const USERNAME_RE = /^[A-Za-z0-9._]{1,30}$/;
 const PROFILE_PATH_RE = /^\/([A-Za-z0-9._]+)\/?$/;
 const RESERVED_PATHS = new Set([
