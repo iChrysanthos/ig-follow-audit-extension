@@ -23,7 +23,7 @@ Browser extension (Manifest V3, Chrome/Comet/Chromium) που δείχνει π�
 Οι selectors στο content.js (`extractEntriesFromDialog`, `getScrollContainer`) είναι το πιο πιθανό να σπάσουν όταν το Instagram αλλάζει DOM/class names. Δεν υπάρχει πρόσβαση σε πραγματικό Instagram για test εδώ — χρειάζεται από τον χρήστη είτε τι ακριβώς βλέπει (άδεια λίστα; error; ποιο;) είτε, ιδανικά, το outerHTML του dialog (`document.querySelector('div[role="dialog"]').outerHTML` από τα DevTools). Μην προτείνεις switch σε private API ως λύση — σκόπιμη επιλογή, όχι bug.
 
 ## Γλώσσα
-UI copy στα Ελληνικά. Σχόλια/ονόματα μεταβλητών Αγγλικά ή Ελληνικά, ό,τι ήδη χρησιμοποιεί το εκάστοτε αρχείο.
+UI copy στα Αγγλικά (άλλαξε από Ελληνικά κατόπιν αιτήματος χρήστη). Σχόλια/ονόματα μεταβλητών Αγγλικά ή Ελληνικά, ό,τι ήδη χρησιμοποιεί το εκάστοτε αρχείο. Οι detection patterns στο content.js (`DANGER_TEXT_PATTERNS`, `PRIVATE_ACCOUNT_PATTERNS`, `LIST_TEXT_PATTERNS`, το "Suggested for you" marker) παραμένουν σκόπιμα δίγλωσσα (Αγγλικά+Ελληνικά) — ταιριάζουν με ό,τι εμφανίζει το ίδιο το Instagram, όχι με τη γλώσσα του δικού μας UI, οπότε ΜΗΝ τα μεταφράσεις σε καθαρά Αγγλικά.
 
 ## Αναφορά
 Πλήρη τεκμηρίωση χρήστη: README.md σε αυτόν τον φάκελο.

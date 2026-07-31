@@ -14,7 +14,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
 
   const count = results.notFollowingBack.length;
   chrome.action.setBadgeText({ text: count > 0 ? String(count) : "" });
-  chrome.action.setBadgeBackgroundColor({ color: "#C1440E" });
+  chrome.action.setBadgeBackgroundColor({ color: "#6C7BFF" });
 });
 
 chrome.runtime.onInstalled.addListener(() => {

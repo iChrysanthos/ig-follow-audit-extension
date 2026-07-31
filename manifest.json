@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Follow Audit for Instagram",
   "version": "1.0.0",
-  "description": "Συγκρίνει τους δικούς σου followers και following στο Instagram και δείχνει ποιους ακολουθείς που δεν σε ακολουθούν πίσω.",
+  "description": "Compares your Instagram followers and following, and shows who you follow that doesn't follow you back.",
   "permissions": ["storage", "activeTab"],
   "host_permissions": ["https://www.instagram.com/*"],
   "action": {

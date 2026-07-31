@@ -56,24 +56,24 @@ function checkForWarning() {
   const url = location.href.toLowerCase();
   if (DANGER_URL_PARTS.some((part) => url.includes(part))) {
     throw new ScanSafetyStop(
-      "Το Instagram εμφάνισε σελίδα ασφαλείας (checkpoint/captcha). Η σάρωση σταμάτησε αμέσως, χωρίς καμία ενέργεια follow/unfollow."
+      "Instagram showed a security page (checkpoint/captcha). The scan stopped immediately, with no follow/unfollow action."
     );
   }
   if (LOGIN_URL_PARTS.some((part) => url.includes(part))) {
-    throw new ScanSafetyStop("Φαίνεται πως δεν είσαι πλέον συνδεδεμένος/η. Συνδέσου στο Instagram και ξαναδοκίμασε.");
+    throw new ScanSafetyStop("You seem to be logged out. Log in to Instagram and try again.");
   }
 
   const bodyText = (document.body && document.body.innerText ? document.body.innerText : "").toLowerCase();
   for (const pattern of DANGER_TEXT_PATTERNS) {
     if (pattern.test(bodyText)) {
       throw new ScanSafetyStop(
-        "Το Instagram εμφάνισε προειδοποίηση / rate-limit. Η σάρωση σταμάτησε αμέσως για ασφάλεια του λογαριασμού σου."
+        "Instagram showed a warning / rate-limit. The scan stopped immediately to protect your account."
       );
     }
   }
   for (const pattern of PRIVATE_ACCOUNT_PATTERNS) {
     if (pattern.test(bodyText)) {
-      throw new ScanSafetyStop("Ο λογαριασμός είναι ιδιωτικός ή δεν έχεις πρόσβαση στη λίστα.");
+      throw new ScanSafetyStop("This account is private, or you don't have access to the list.");
     }
   }
 }
@@ -241,7 +241,7 @@ async function slowScrollPopupUntilDone(dialog, label, onProgress, shouldCancel)
   const maxRounds = 900;
 
   for (let round = 1; round <= maxRounds; round++) {
-    if (shouldCancel()) throw new ScanCancelled("Η σάρωση ακυρώθηκε από τον χρήστη.");
+    if (shouldCancel()) throw new ScanCancelled("Scan cancelled by the user.");
     checkForWarning();
 
     for (const [username, entry] of extractEntriesFromDialog(dialog)) {
@@ -326,7 +326,7 @@ async function finishScan(username) {
     },
     partial: {},
   });
-  await setScanState({ active: false, stage: null, status: "Ολοκληρώθηκε.", error: null });
+  await setScanState({ active: false, stage: null, status: "Done.", error: null });
 
   // Επιστροφή στο απλό profile, ώστε να μην μείνει ανοιχτό το τελευταίο popup.
   location.href = `https://www.instagram.com/${username}/`;
@@ -348,12 +348,12 @@ async function runStage(username, stage) {
   try {
     checkForWarning();
     const label = stage === "followers" ? "Followers" : "Following";
-    await setScanState({ status: `Άνοιγμα λίστας ${label}...` });
+    await setScanState({ status: `Opening ${label} list...` });
 
     const link = await waitForListLink(username, stage);
     if (!link) {
       throw new ScanSafetyStop(
-        `Δεν βρέθηκε ο σύνδεσμος "${label}" στο προφίλ. Ξαναδοκίμασε από το popup του extension.`
+        `Couldn't find the "${label}" link on the profile. Try again from the extension popup.`
       );
     }
     await waitLikeAPerson(500, 1000);
@@ -361,20 +361,20 @@ async function runStage(username, stage) {
 
     const dialog = await waitForDialogReady();
     if (!dialog) {
-      throw new ScanSafetyStop("Δεν άνοιξε το παράθυρο με τη λίστα. Ξαναδοκίμασε από το popup του extension.");
+      throw new ScanSafetyStop("The list window didn't open. Try again from the extension popup.");
     }
 
     const entries = await slowScrollPopupUntilDone(
       dialog,
       label,
-      (count) => setScanState({ status: `${label}: βρέθηκαν ${count}` , [`${stage}Count`]: count}),
+      (count) => setScanState({ status: `${label}: found ${count}` , [`${stage}Count`]: count}),
       () => cancelled
     );
 
     await saveStageResult(stage, entries);
 
     if (stage === "followers") {
-      await setScanState({ active: true, stage: "following", status: "Μετάβαση στη λίστα Following..." });
+      await setScanState({ active: true, stage: "following", status: "Moving to Following list..." });
       await waitLikeAPerson(1200, 2000);
       location.href = `https://www.instagram.com/${username}/`;
     } else {
@@ -384,7 +384,7 @@ async function runStage(username, stage) {
     if (err instanceof ScanCancelled) {
       await setScanState({ active: false, stage: null, status: null, error: null });
     } else {
-      await reportScanError(err.message || "Προέκυψε απρόσμενο σφάλμα.");
+      await reportScanError(err.message || "An unexpected error occurred.");
     }
   } finally {
     chrome.storage.onChanged.removeListener(listener);
