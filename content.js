@@ -160,15 +160,28 @@ function findListLink(username, kind) {
   const byFragment = Array.from(document.querySelectorAll(`a[href*="/${kind}/"]`)).find(isVisible);
   if (byFragment) return byFragment;
 
+  // Το Instagram τυλίγει τα stats (π.χ. "512 ακόλουθοι") σε <a href="#" role="link">
+  // — το href είναι πάντα "#", ποτέ το πραγματικό path, και δεν είναι μέσα σε
+  // <header>/<article>. Άρα το μόνο αξιόπιστο σημάδι είναι το ίδιο το κείμενο.
   const patterns = LIST_TEXT_PATTERNS[kind];
-  const candidates = document.querySelectorAll(
-    "header a, header li, header div, header span, article a, article li"
+  const matchesPattern = (text) =>
+    text.length > 0 && text.length < 40 && patterns.some((p) => p.test(text));
+
+  const anchors = Array.from(document.querySelectorAll("a")).filter(
+    (a) => isVisible(a) && matchesPattern((a.innerText || a.textContent || "").trim())
   );
-  for (const el of candidates) {
-    if (!isVisible(el)) continue;
-    const text = (el.innerText || el.textContent || "").trim();
-    if (!patterns.some((p) => p.test(text))) continue;
-    return el.closest("a[href]") || el.closest("li") || el;
+  if (anchors.length) {
+    anchors.sort((a, b) => a.textContent.length - b.textContent.length);
+    return anchors[0];
+  }
+
+  const others = Array.from(document.querySelectorAll("li, div, span")).filter(
+    (el) => isVisible(el) && matchesPattern((el.innerText || el.textContent || "").trim())
+  );
+  if (others.length) {
+    others.sort((a, b) => a.textContent.length - b.textContent.length);
+    const el = others[0];
+    return el.closest("a[href]") || el.closest('a[role="link"]') || el.closest("li") || el;
   }
 
   return null;
