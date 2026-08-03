@@ -36,9 +36,7 @@ body {
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .brand-mark {
   width: 30px; height: 30px; border-radius: 7px; flex-shrink: 0;
-  background: var(--accent); color: #0B0C0F;
-  display: flex; align-items: center; justify-content: center;
-  font-family: var(--mono); font-weight: 600; font-size: 12px; letter-spacing: 0.5px;
+  object-fit: cover; display: block;
 }
 .brand-text { min-width: 0; }
 .eyebrow {
@@ -179,3 +177,8 @@ a.list-row:hover .list-open { color: var(--ink-soft); }
   display: flex; justify-content: space-between; align-items: center; gap: 10px;
 }
 .app-footer span { font-family: var(--mono); font-size: 10.5px; color: var(--ink-faint); }
+
+.credit {
+  margin: 0; padding: 6px 16px 10px; text-align: center;
+  font-size: 10px; color: var(--ink-faint); flex-shrink: 0;
+}

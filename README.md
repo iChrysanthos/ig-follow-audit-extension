@@ -1,4 +1,4 @@
-# Follow Audit for Instagram — Browser Extension
+# TwoWay — Instagram Follow Audit (Browser Extension)
 
 Η browser-extension εκδοχή του [instagram-follow-checker](https://github.com/iChrysanthos/instagram-follow-checker). Ίδια φιλοσοφία, απλά τρέχει μέσα στον browser αντί για Python/Playwright: συγκρίνει τους followers και following του **δικού σου** λογαριασμού στο Instagram και δείχνει ποιοι δεν ακολουθούν πίσω.
 
