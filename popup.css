@@ -1,10 +1,10 @@
 :root {
-  --paper: #121317;
-  --paper-raised: #1C1E24;
+  --paper: #1B1E27;
+  --paper-raised: #262B3A;
   --ink: #F2F3F5;
-  --ink-soft: #9AA1AC;
-  --ink-faint: #676E7A;
-  --rule: #2A2D35;
+  --ink-soft: #9BA3B4;
+  --ink-faint: #6E7688;
+  --rule: #343A4A;
   --accent: #6C7BFF;
   --accent-dark: #5563E8;
   --danger-bg: #2A1B1E;
