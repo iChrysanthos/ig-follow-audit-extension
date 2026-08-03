@@ -1,55 +1,55 @@
 # TwoWay — Instagram Follow Audit (Browser Extension)
 
-Η browser-extension εκδοχή του [instagram-follow-checker](https://github.com/iChrysanthos/instagram-follow-checker). Ίδια φιλοσοφία, απλά τρέχει μέσα στον browser αντί για Python/Playwright: συγκρίνει τους followers και following του **δικού σου** λογαριασμού στο Instagram και δείχνει ποιοι δεν ακολουθούν πίσω.
+The browser-extension version of [instagram-follow-checker](https://github.com/iChrysanthos/instagram-follow-checker). Same philosophy, just running inside the browser instead of Python/Playwright: it compares the followers and following of **your own** Instagram account and shows who doesn't follow you back.
 
-## Τι κάνει
+## What it does
 
-- Ανοίγει, στην ίδια καρτέλα όπου είσαι ήδη συνδεδεμένος/η, τη λίστα **Followers**, κάνει αργό scroll και διαβάζει τα ορατά usernames.
-- Μετά ανοίγει τη λίστα **Following** και κάνει το ίδιο.
-- Συγκρίνει τις δύο λίστες και δείχνει:
-  - Ποιους ακολουθείς που **δεν σε ακολουθούν πίσω**.
-  - Ποιοι σε ακολουθούν που **δεν τους ακολουθείς πίσω**.
-- Το αποτέλεσμα μένει τοπικά στον browser σου (`chrome.storage`). Τίποτα δεν στέλνεται πουθενά αλλού.
+- Opens, in the same tab where you're already logged in, the **Followers** list, scrolls slowly, and reads the visible usernames.
+- Then opens the **Following** list and does the same.
+- Compares the two lists and shows:
+  - Who you follow that **doesn't follow you back**.
+  - Who follows you that **you don't follow back**.
+- The result stays local in your browser (`chrome.storage`). Nothing is sent anywhere else.
 
-## Τι ΔΕΝ κάνει
+## What it does NOT do
 
-- Δεν ζητάει ποτέ password· χρησιμοποιεί το session στο οποίο είσαι ήδη συνδεδεμένος/η.
-- Δεν κάνει ποτέ click σε Follow / Unfollow.
-- Δεν στέλνει μηνύματα, δεν κάνει like, δεν σχολιάζει, δεν αγγίζει posts.
-- Σταματάει αμέσως αν το Instagram δείξει προειδοποίηση, checkpoint, captcha ή μήνυμα rate-limit.
+- Never asks for your password — it uses the session you're already logged in with.
+- Never clicks Follow / Unfollow.
+- Doesn't send messages, like, comment, or touch posts in any way.
+- Stops immediately if Instagram shows a warning, checkpoint, captcha, or rate-limit message.
 
-## Εγκατάσταση (Load unpacked)
+## Installation (Load unpacked)
 
-1. Αποσυμπίεσε το `.zip` σε έναν φάκελο.
-2. Chrome: άνοιξε `chrome://extensions/`. Comet: άνοιξε `comet://extensions/` (είναι Chromium-based, οπότε δουλεύει με τον ίδιο ακριβώς τρόπο).
-3. Ενεργοποίησε πάνω δεξιά το **Developer mode / Λειτουργία προγραμματιστή**.
-4. Πάτα **Load unpacked / Φόρτωση αποσυμπίεστου** και επίλεξε τον φάκελο που έχει μέσα το `manifest.json`.
-5. Καρφίτσωσε (📌) το εικονίδιο από το μενού extensions, αν δεν εμφανιστεί αυτόματα στη γραμμή εργαλείων.
+1. Unzip the `.zip` into a folder.
+2. Chrome: open `chrome://extensions/`. Comet: open `comet://extensions/` (it's Chromium-based, so it works exactly the same way).
+3. Enable **Developer mode** in the top right.
+4. Click **Load unpacked** and select the folder containing `manifest.json`.
+5. Pin (📌) the icon from the extensions menu if it doesn't show up on the toolbar automatically.
 
-## Χρήση
+## Usage
 
-1. Άνοιξε το instagram.com σε μια καρτέλα και συνδέσου κανονικά.
-2. Πάτα το εικονίδιο του extension.
-3. Πληκτρολόγησε το δικό σου username (χωρίς `@`) και πάτα **Αποθήκευση**.
-4. Πάτα **Έλεγχος τώρα**. Η καρτέλα θα πλοηγηθεί μόνη της στις λίστες Followers και Following και θα τις διαβάσει αργά — ανάλογα με το πλήθος μπορεί να πάρει λίγα λεπτά.
-5. Μπορείς να κλείσεις το popup στο ενδιάμεσο· η σάρωση συνεχίζει. Ξανάνοιξέ το όποτε θες, για να δεις πρόοδο ή αποτέλεσμα.
-6. Στο τέλος βλέπεις δύο λίστες σε tabs, με αναζήτηση και link προς κάθε προφίλ.
+1. Open instagram.com in a tab and log in normally.
+2. Click the extension icon.
+3. Type your own username (without `@`) and click **Save**.
+4. Click **Check now**. The tab will navigate on its own to the Followers and Following lists and read them slowly — depending on the count, this can take a few minutes.
+5. You can close the popup in the meantime; the scan keeps going. Reopen it whenever you want to check progress or the result.
+6. At the end you'll see two lists in tabs, with search and a link to each profile.
 
-## Σημαντικές σημειώσεις
+## Important notes
 
-- **Μόνο για τον δικό σου λογαριασμό.** Μην το χρησιμοποιείς για συστηματικό scraping άλλων λογαριασμών.
-- Διαβάζει τη δομή της σελίδας (DOM), όχι κάποιο επίσημο API — ό,τι θα έβλεπες κάνοντας εσύ scroll με το χέρι. Το Instagram αλλάζει συχνά τη δομή του, οπότε αν κάποια στιγμή σταματήσει να βρίσκει τη λίστα σωστά, πιθανότατα χρειάζεται μικρή ενημέρωση στους selectors μέσα στο `content.js`.
-- Αυτοματοποιημένη πρόσβαση σαν αυτή ενδέχεται να έρχεται σε αντίθεση με τους Όρους Χρήσης του Instagram. Το extension κινείται αργά με τυχαίες καθυστερήσεις και σταματάει σε κάθε ένδειξη προειδοποίησης, αλλά απόφευγε να το τρέχεις πολλές φορές μέσα στην ίδια μέρα — ειδικά με μεγάλους λογαριασμούς.
-- Λογαριασμοί με πολλές χιλιάδες followers παίρνουν αρκετή ώρα να σκαναριστούν εξ ολοκλήρου, όπως ακριβώς και στο αρχικό Python script.
+- **Only for your own account.** Don't use this for systematic scraping of other accounts.
+- It reads the page structure (DOM), not any official API — exactly what you'd see scrolling by hand. Instagram changes its structure often, so if it ever stops finding the list correctly, the selectors inside `content.js` probably need a small update.
+- Automated access like this may conflict with Instagram's Terms of Service. The extension moves slowly with randomized delays and stops at any sign of a warning, but avoid running it many times within the same day — especially on large accounts.
+- Accounts with many thousands of followers take a while to fully scan, just like in the original Python script.
 
-## Αρχεία
+## Files
 
-| Αρχείο | Δουλειά |
+| File | Job |
 |---|---|
-| `manifest.json` | Ρύθμιση επέκτασης (Manifest V3) |
-| `content.js` | Τρέχει μέσα στη σελίδα του Instagram· ανοίγει τις λίστες, κάνει scroll, διαβάζει usernames, ελέγχει για προειδοποιήσεις |
-| `popup.html/css/js` | Η διεπαφή που βλέπεις όταν πατάς το εικονίδιο |
-| `background.js` | Ενημερώνει μόνο το badge με τον αριθμό των "δεν σε ακολουθούν πίσω" |
-| `icons/` | Εικονίδια της επέκτασης |
+| `manifest.json` | Extension configuration (Manifest V3) |
+| `content.js` | Runs inside the Instagram page; opens the lists, scrolls, reads usernames, checks for warnings |
+| `popup.html/css/js` | The interface you see when you click the icon |
+| `background.js` | Only updates the badge with the "not following back" count |
+| `icons/` | Extension icons |
 
-Κανένα server, κανένα build step, καμία εξωτερική εξάρτηση — καθαρό, τοπικό JavaScript.
+No server, no build step, no external dependencies — clean, local JavaScript.
